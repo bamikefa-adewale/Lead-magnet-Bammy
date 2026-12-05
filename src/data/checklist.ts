@@ -34,7 +34,7 @@ export const CHECKLIST_DATA = {
   },
   leadMagnet: {
     title: "Is Your App Ready for Real Users?",
-    subtitle: "A 20-Point Backend Readiness Checklist for Startup Founders",
+    subtitle: "A 21-Point Backend Readiness Checklist for Startup Founders",
     audience:
       "Founders building software products, especially those using AI tools such as Lovable and v0 to build prototypes or frontend applications.",
     promise:
@@ -151,6 +151,12 @@ export const CHECKLIST_DATA = {
           prompt:
             "Does your backend correctly handle important processes such as subscriptions, orders, wallets, refunds or account upgrades?",
         },
+        {
+          id: 13,
+          title: "Server-side validation against tampering",
+          prompt:
+            "Does your backend verify and recalculate critical values (such as prices, balances, and permissions) on the server instead of blindly trusting what the user sends—so nobody can alter requests to steal funds or data?",
+        },
       ],
     },
     {
@@ -162,24 +168,24 @@ export const CHECKLIST_DATA = {
         "Your frontend communicates with your backend through APIs. Those APIs need to work reliably.",
       questions: [
         {
-          id: 13,
+          id: 14,
           title: "Proper error handling",
           prompt:
             "Does your application return clear errors when something goes wrong instead of failing silently?",
         },
         {
-          id: 14,
+          id: 15,
           title: "Network failure handling",
           prompt: "Can your system handle interrupted requests and retries safely?",
         },
         {
-          id: 15,
+          id: 16,
           title: "Performance",
           prompt:
             "Have you checked that your APIs and database queries perform well under expected usage?",
         },
         {
-          id: 16,
+          id: 17,
           title: "Third-party integrations",
           prompt:
             "Are external services such as payment gateways, email providers and AI APIs integrated reliably?",
@@ -194,25 +200,25 @@ export const CHECKLIST_DATA = {
       description: "An application that works locally still needs proper preparation before going live.",
       questions: [
         {
-          id: 17,
+          id: 18,
           title: "Environment security",
           prompt:
             "Are API keys, passwords and other secrets stored securely outside your source code?",
         },
         {
-          id: 18,
+          id: 19,
           title: "Production deployment",
           prompt:
             "Is your backend properly configured and deployed to a production environment?",
         },
         {
-          id: 19,
+          id: 20,
           title: "Monitoring and logging",
           prompt:
             "Can you identify errors, failed requests and important system activities after launch?",
         },
         {
-          id: 20,
+          id: 21,
           title: "Testing",
           prompt:
             "Have you tested important user journeys, including successful and failed scenarios, before releasing the product?",
@@ -222,9 +228,9 @@ export const CHECKLIST_DATA = {
   ] satisfies ChecklistSection[],
   tiers: [
     {
-      min: 17,
-      max: 20,
-      range: "17–20 checks",
+      min: 18,
+      max: 21,
+      range: "18–21 checks",
       badge: "Launch-Ready Foundation",
       title: "A good starting point",
       tone: "success",
@@ -232,9 +238,9 @@ export const CHECKLIST_DATA = {
         "You have considered many important backend requirements. Continue testing your application and review the areas you have not covered.",
     },
     {
-      min: 12,
-      max: 16,
-      range: "12–16 checks",
+      min: 13,
+      max: 17,
+      range: "13–17 checks",
       badge: "Moderate Risk",
       title: "Some important gaps remain",
       tone: "warning",
@@ -243,8 +249,8 @@ export const CHECKLIST_DATA = {
     },
     {
       min: 0,
-      max: 11,
-      range: "0–11 checks",
+      max: 12,
+      range: "0–12 checks",
       badge: "High Risk Before Launch",
       title: "Your backend needs a closer review",
       tone: "danger",

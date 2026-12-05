@@ -10,10 +10,10 @@ type AnswersMap = Record<number, AnswerValue>;
 
 const STORAGE_KEY = "backend_readiness_answers_v1";
 
-export default function QuestionnaireClient() {
+export default function AssessmentClient() {
   const searchParams = useSearchParams();
   const { author, leadMagnet, sections, services } = CHECKLIST_DATA;
-  const totalQuestions = useMemo(
+  const totalChecks = useMemo(
     () => sections.reduce((sum, sec) => sum + sec.questions.length, 0),
     [sections]
   );
@@ -31,7 +31,7 @@ export default function QuestionnaireClient() {
     searchParams.get("mode") === "all" ? "all" : "step"
   );
   const [currentSection, setCurrentSection] = useState<number>(initialSection);
-  const [view, setView] = useState<"questions" | "results">("questions");
+  const [view, setView] = useState<"checks" | "results">("checks");
   const [copyLabel, setCopyLabel] = useState("Copy Results Summary");
   const [mailtoHref, setMailtoHref] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -93,7 +93,7 @@ export default function QuestionnaireClient() {
   }, [answers, sections]);
 
   const tier = getTierForScore(stats.ready);
-  const progressPct = Math.round((stats.answered / totalQuestions) * 100);
+  const progressPct = Math.round((stats.answered / totalChecks) * 100);
 
   function handleAnswer(questionId: number, value: AnswerValue) {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -102,7 +102,7 @@ export default function QuestionnaireClient() {
   function handleReset() {
     setAnswers({});
     setCurrentSection(0);
-    setView("questions");
+    setView("checks");
     setMailtoHref(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -114,7 +114,7 @@ export default function QuestionnaireClient() {
   function buildSummaryText() {
     const lines = [
       `IS YOUR APP READY FOR REAL USERS? — RESULTS`,
-      `Score: ${stats.ready} / ${totalQuestions} (${tier.title})`,
+      `Score: ${stats.ready} / ${totalChecks} (${tier.title})`,
       ``,
       `Section Breakdown:`,
       ...sections.map((sec) => {
@@ -127,10 +127,10 @@ export default function QuestionnaireClient() {
     if (flaggedItems.length > 0) {
       lines.push(`Items Needing Attention (${flaggedItems.length}):`);
       flaggedItems.forEach(({ sec, q, statusLabel }) => {
-        lines.push(`- [Q${q.id} - ${statusLabel}] ${q.title}: ${q.prompt} (${sec.shortTitle})`);
+        lines.push(`- [Check ${q.id} - ${statusLabel}] ${q.title}: ${q.prompt} (${sec.shortTitle})`);
       });
     } else {
-      lines.push(`All 20 checklist items were marked Ready (Yes).`);
+      lines.push(`All ${totalChecks} checklist items were marked Ready (Yes).`);
     }
 
     return lines.join("\n");
@@ -155,10 +155,10 @@ export default function QuestionnaireClient() {
     const notes = String(formData.get("notes") ?? "");
 
     const subject = encodeURIComponent(
-      `Backend Readiness Review Request (${stats.ready}/20) — ${name}`
+      `Backend Readiness Review Request (${stats.ready}/${totalChecks}) — ${name}`
     );
     const body = encodeURIComponent(
-      `Hi ${author.name},\n\nI just completed the 20-Point Backend Readiness Questionnaire.\n\n` +
+      `Hi ${author.name},\n\nI just completed the ${totalChecks}-Point Backend Readiness Assessment.\n\n` +
         `Name: ${name}\nEmail: ${email}\nBuilt with: ${stack}\nNotes: ${notes || "N/A"}\n\n` +
         buildSummaryText()
     );
@@ -189,7 +189,7 @@ export default function QuestionnaireClient() {
               <article key={q.id} className={`question-item${stateClass}`}>
                 <div className="question-top">
                   <span className="question-number">
-                    CHECK {numStr} OF {totalQuestions}
+                    CHECK {numStr} OF {totalChecks}
                   </span>
                   <h3 className="question-title">
                     {q.id}. {q.title}
@@ -197,7 +197,7 @@ export default function QuestionnaireClient() {
                   <p className="question-prompt">{q.prompt}</p>
                 </div>
 
-                <div className="answer-group" role="group" aria-label={`Question ${q.id} answer`}>
+                <div className="answer-group" role="group" aria-label={`Check ${q.id} answer`}>
                   <button
                     type="button"
                     className="answer-btn answer-btn--yes"
@@ -276,7 +276,7 @@ export default function QuestionnaireClient() {
         <div className="container header-inner">
           <Link href="/" className="brand">
             <span className="brand-name">{author.name}</span>
-            <span className="brand-role">20-Point Backend Readiness Questionnaire</span>
+            <span className="brand-role">{totalChecks}-Point Backend Readiness Assessment</span>
           </Link>
           <div className="header-actions">
             <Link href="/" className="btn btn-secondary btn-sm">
@@ -293,24 +293,24 @@ export default function QuestionnaireClient() {
         <div className="container container--narrow">
           <section
             className="quiz-progress-bar-wrap"
-            aria-label="Questionnaire progress and navigation"
+            aria-label="Assessment progress and navigation"
           >
             <div className="quiz-progress-top">
               <div className="quiz-stats">
                 <span className="quiz-stat-pill">
-                  {stats.answered} / {totalQuestions} answered
+                  {stats.answered} / {totalChecks} answered
                 </span>
                 <span className="quiz-stat-pill quiz-stat-pill--ready">{stats.ready} Ready</span>
                 <span className="quiz-stat-pill quiz-stat-pill--gap">{stats.gaps} Gaps</span>
               </div>
 
-              <div className="mode-toggle" role="group" aria-label="Questionnaire display mode">
+              <div className="mode-toggle" role="group" aria-label="Assessment display mode">
                 <button
                   type="button"
                   className={`mode-btn${mode === "step" ? " is-active" : ""}`}
                   onClick={() => {
                     setMode("step");
-                    setView("questions");
+                    setView("checks");
                   }}
                 >
                   Section by Section
@@ -320,10 +320,10 @@ export default function QuestionnaireClient() {
                   className={`mode-btn${mode === "all" ? " is-active" : ""}`}
                   onClick={() => {
                     setMode("all");
-                    setView("questions");
+                    setView("checks");
                   }}
                 >
-                  All 20 Questions
+                  All {totalChecks} Checks
                 </button>
               </div>
             </div>
@@ -337,7 +337,7 @@ export default function QuestionnaireClient() {
                 const secAnswered = sec.questions.filter((q) => Boolean(answers[q.id])).length;
                 const isComplete = secAnswered === sec.questions.length;
                 const isActive =
-                  view === "questions" && mode === "step" && currentSection === idx;
+                  view === "checks" && mode === "step" && currentSection === idx;
 
                 return (
                   <button
@@ -349,7 +349,7 @@ export default function QuestionnaireClient() {
                       isComplete ? " is-complete" : ""
                     }`}
                     onClick={() => {
-                      setView("questions");
+                      setView("checks");
                       if (mode === "step") {
                         setCurrentSection(idx);
                         scrollTop();
@@ -387,7 +387,7 @@ export default function QuestionnaireClient() {
             </div>
           </section>
 
-          {view === "questions" ? (
+          {view === "checks" ? (
             mode === "step" ? (
               renderSectionCard(sections[currentSection], currentSection, true)
             ) : (
@@ -395,7 +395,7 @@ export default function QuestionnaireClient() {
                 {sections.map((sec, idx) => renderSectionCard(sec, idx, false))}
                 <div className="quiz-section-card quiz-finish-card">
                   <div>
-                    <h2>Finished reviewing all 20 checks?</h2>
+                    <h2>Finished reviewing all {totalChecks} checks?</h2>
                     <p>See your readiness tier, section breakdown, and flagged gaps.</p>
                   </div>
                   <button
@@ -417,16 +417,16 @@ export default function QuestionnaireClient() {
                 <div className="results-hero">
                   <div className={`score-dial score-dial--${tier.tone}`}>
                     <div className="score-value">{stats.ready}</div>
-                    <div className="score-total">OUT OF {totalQuestions} CHECKS</div>
+                    <div className="score-total">OUT OF {totalChecks} CHECKS</div>
                   </div>
                   <div className="results-summary">
                     <span className="quiz-stat-pill">{tier.range}</span>
                     <h2>{tier.title}</h2>
                     <p>{tier.summary}</p>
-                    {stats.answered < totalQuestions && (
+                    {stats.answered < totalChecks && (
                       <p className="unanswered-warning">
-                        Note: You have answered {stats.answered} of {totalQuestions} questions.
-                        Unanswered items count as 0 checks until marked Ready.
+                        Note: You have answered {stats.answered} of {totalChecks} checks. Unanswered
+                        items count as 0 checks until marked Ready.
                       </p>
                     )}
                   </div>
@@ -455,8 +455,8 @@ export default function QuestionnaireClient() {
                 <div className="gaps-box">
                   <h3>Priority Areas to Review ({flaggedItems.length})</h3>
                   <p className="gaps-box-sub">
-                    Every question marked &quot;No&quot;, &quot;Not Sure&quot;, or left unanswered
-                    is listed below so you can address it before launch.
+                    Every check marked &quot;No&quot;, &quot;Not Sure&quot;, or left unanswered is
+                    listed below so you can address it before launch.
                   </p>
                   {flaggedItems.length > 0 ? (
                     <ul className="gap-list">
@@ -475,8 +475,8 @@ export default function QuestionnaireClient() {
                     </ul>
                   ) : (
                     <p style={{ margin: 0, color: "var(--success)", fontWeight: 600 }}>
-                      All 20 checks were marked Ready. Continue testing critical user flows before
-                      launch!
+                      All {totalChecks} checks were marked Ready. Continue testing critical user
+                      flows before launch!
                     </p>
                   )}
                 </div>
@@ -496,7 +496,7 @@ export default function QuestionnaireClient() {
                     type="button"
                     className="btn btn-ghost"
                     onClick={() => {
-                      setView("questions");
+                      setView("checks");
                       scrollTop();
                     }}
                   >
@@ -591,7 +591,7 @@ export default function QuestionnaireClient() {
                         />
                       </div>
                       <button type="submit" className="btn btn-primary">
-                        Prepare Backend Review Email ({stats.ready}/20 Score) →
+                        Prepare Backend Review Email ({stats.ready}/{totalChecks} Score) →
                       </button>
                       {mailtoHref && (
                         <div className="lead-confirmation">
@@ -599,7 +599,7 @@ export default function QuestionnaireClient() {
                           <br />
                           Score attached:{" "}
                           <strong>
-                            {stats.ready}/20 ({tier.title})
+                            {stats.ready}/{totalChecks} ({tier.title})
                           </strong>
                           .<br />
                           <a href={mailtoHref} className="lead-mailto-link">
